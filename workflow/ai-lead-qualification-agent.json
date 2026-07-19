@@ -1,0 +1,397 @@
+{
+  "name": "AI Lead Qualification Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "76176a06-d426-4dc9-9e2b-4df54b1ee8c4",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "968d37c3-a111-44eb-8cd0-70cb9ecdfd5f",
+      "name": "Webhook",
+      "webhookId": "76176a06-d426-4dc9-9e2b-4df54b1ee8c4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9e426b75-0b77-4fc7-b659-609b02ddd801",
+              "name": "Name",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "a117a66a-9cfb-4dd2-b3f4-c9dd118a4a03",
+              "name": "Email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "a50f6819-58ff-4f2e-9560-8c2eb423bfc2",
+              "name": "Phone",
+              "value": "={{ $json.body.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "cfb30152-764c-474b-80f4-870303ca15e5",
+              "name": "Business",
+              "value": "={{ $json.body.business }}",
+              "type": "string"
+            },
+            {
+              "id": "ad6559ff-990d-4b45-9882-9ddd064a6e73",
+              "name": "Goal",
+              "value": "={{ $json.body.goal }}",
+              "type": "string"
+            },
+            {
+              "id": "d375c072-6daf-4989-8b58-9d728bdb15e1",
+              "name": "Message",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "f0bb0f30-1b6c-49da-bb51-3bddd95c1fdc",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI Sales Qualification Assistant.\n\nAnalyze this lead:\n\nName: {{$json.Name}}\nCompany: {{$json.Business}}\nEmail: {{$json.Email}}\nPhone: {{$json.Phone}}\nGoal: {{$json.Goal}}\nMessage: {{$json.Message}}\n\nRespond ONLY with valid JSON.\n\n{\n  \"lead_score\": 0,\n  \"lead_quality\": \"\",\n  \"remarks\": \"\",\n  \"next_action\": \"\"\n}\n\nRules:\n- Score: 0-100\n- Lead Quality:\n  - Hot (80-100)\n  - Warm (50-79)\n  - Cold (0-49)\n- next_action must be one of:\n  Schedule Demo\n  Send Proposal\n  Follow Up\n  Request More Information\n  Not Qualified\n[Remarks Rules:\n\nRemarks Rules:\n- Maximum 8 words.\n- No full sentence.\n- CRM note style.\n- Business friendly\nExample outputs:\nHigh intent. Demo recommended.\n\nLow urgency. Follow up next week.]\n\nAllowed values only:\n\n- Schedule Demo\n- Send Proposal\n- Follow Up\n- Request More Information\n- No Action Required\nNext Action Rules:\n\nChoose ONLY one:\n\n- Schedule Demo\n- Send Proposal\n- Follow Up\n- Request More Information\n- No Action Required\n\nDo not add markdown.\nDo not wrap the JSON in ``` blocks.\nReturn only the JSON object.",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        416,
+        0
+      ],
+      "id": "f744c172-19d5-415e-ac5a-d41b7f506b5e",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        368,
+        128
+      ],
+      "id": "773079c4-0509-4202-98db-5f2647e8afcd",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "kxA362d6h4X5ofbe",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1YEaN__GOxRDPR5SaLQr2gOhqSdNecpj-m5sMgTGTlmQ",
+          "mode": "list",
+          "cachedResultName": "AI AUTOMATION Lead",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YEaN__GOxRDPR5SaLQr2gOhqSdNecpj-m5sMgTGTlmQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YEaN__GOxRDPR5SaLQr2gOhqSdNecpj-m5sMgTGTlmQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $('Edit Fields').item.json.Email }}",
+            "Phone": "={{ $('Edit Fields').item.json.Phone }}",
+            "Date": "={{$now.format('dd-MM-yyyy')}}",
+            "Company": "={{ $('Edit Fields').item.json.Business }}",
+            "Contact Person": "={{ $('Edit Fields').item.json.Name }}",
+            "Lead Score": "={{ JSON.parse($json.text).lead_score }}",
+            "Lead Quality": "={{ JSON.parse($json.text).lead_quality }}",
+            "Remarks": "={{ JSON.parse($json.text).remarks }}",
+            "Next Action": "={{ JSON.parse($json.text).next_action }}",
+            "Status": "New"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Contact Person",
+              "displayName": "Contact Person",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Score",
+              "displayName": "Lead Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Quality",
+              "displayName": "Lead Quality",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Remarks",
+              "displayName": "Remarks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Next Action",
+              "displayName": "Next Action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        752,
+        16
+      ],
+      "id": "231a40f8-a3b6-4627-a419-d7c954af6d55",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "V5C8f4ZlzyANZX4W",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d5496d4a-e65f-4fcf-b657-4ccfc8f5ac59",
+              "leftValue": "={{ JSON.parse($('Basic LLM Chain').item.json.text).lead_score }}",
+              "rightValue": 80,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        960,
+        16
+      ],
+      "id": "f1f7e604-bee5-4479-b788-e17ce1ba5c35",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "nigamayush2008@gmail.com",
+        "subject": " New Hot Lead Received (urgent)",
+        "message": "=<h2> New Hot Lead Received send details urgently asap..</h2>\n\n<p><b>Company:</b> {{ $('Append or update row in sheet').item.json.Company }}</p>\n\n<p><b>Contact:</b> {{ $('Append or update row in sheet').item.json['Contact Person'] }}</p>\n\n<p><b>Email:</b> {{ $('Append or update row in sheet').item.json.Email }}</p>\n\n<p><b>Phone:</b> {{ $('Append or update row in sheet').item.json.Phone }}</p>\n\n<p><b>Lead Score:</b> {{ $('Append or update row in sheet').item.json['Lead Score'] }}</p>\n\n<p><b>Lead Quality:</b> {{ $('Append or update row in sheet').item.json['Lead Quality'] }}</p>\n\n<p><b>Remarks:</b> {{ $('Append or update row in sheet').item.json.Remarks }}</p>\n\n<p><b>Next Action:</b> {{ $('Append or update row in sheet').item.json['Next Action'] }}</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1168,
+        -16
+      ],
+      "id": "4b699eff-84af-4f88-90a8-edbe88f52900",
+      "name": "Send a message",
+      "webhookId": "51802246-6ca4-40c4-9ba3-e74851890a34",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Cv0URTsXM0K4HrQk",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "a7009784-acf7-498c-8eca-776803cce918",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9883e8fb523219d03063632ccee172245f23e4fc7c30b813dc0a8f526096bca6"
+  },
+  "nodeGroups": [],
+  "id": "zOiSeXVeIls5vLWz",
+  "tags": []
+}
