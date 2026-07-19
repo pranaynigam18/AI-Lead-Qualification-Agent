@@ -40,7 +40,7 @@ This workflow automatically analyzes incoming leads, assigns a lead score, deter
 
 Automatically stores and updates qualified leads.
 
-![Google Sheet](screenshots/google-sheet.png)
+![Google Sheet](screenshots/Google-sheet.png)
 
 ---
 
@@ -56,7 +56,7 @@ Live dashboard showing:
 - Lead Distribution
 - Lead Score by Company
 
-![Dashboard](screenshots/dashboard.png)
+![Dashboard](screenshots/Dashboard.png)
 
 ---
 
@@ -64,7 +64,7 @@ Live dashboard showing:
 
 Whenever a lead score is **80 or above**, the workflow automatically sends an email notification.
 
-![Gmail Alert](screenshots/gmail-alert.png)
+![Gmail Alert](screenshots/Gmail-alert.png)
 
 ---
 
